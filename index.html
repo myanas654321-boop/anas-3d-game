@@ -4,508 +4,511 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gold Earn - Watch & Earn</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<title>Gold Earn - Control Panel</title>
 <style>
-:root{--gold:#e9bb55;--bg:#10100f;--panel:#1b1a17;--muted:#aaa}
+:root{--g:#eabd59;--bg:#10100e;--p:#1e1c17;--line:#473b26}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
-header{background:#181711;padding:17px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #51401f}
-.logo{color:var(--gold);font-weight:bold;font-size:22px}
-button{background:var(--gold);color:#17130b;border:0;padding:12px 16px;border-radius:9px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-input,textarea,select{width:100%;padding:13px;background:#24231f;color:white;border:1px solid #514a37;border-radius:9px;margin:7px 0}
-main{max-width:850px;margin:auto;padding:15px;padding-bottom:100px}
-.card{background:var(--panel);padding:17px;border:1px solid #383326;border-radius:14px;margin:12px 0}
-h2,h3{color:var(--gold);margin-top:5px}
-.balance{font-size:32px;color:var(--gold);font-weight:bold}
+body{margin:0;background:var(--bg);color:white;font-family:Arial}
+header{padding:17px;background:#191811;border-bottom:1px solid var(--line)}
+.logo{font-size:23px;font-weight:bold;color:var(--g)}
+main{max-width:1100px;margin:auto;padding:15px}
+.card{background:var(--p);border:1px solid var(--line);border-radius:13px;padding:16px;margin:12px 0}
+h2,h3{color:var(--g)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:#27251e;padding:15px;border-radius:12px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#181711;display:flex;justify-content:space-around;padding:12px 3px;border-top:1px solid #51401f;z-index:5}
-nav button{background:transparent;color:white;padding:9px 5px;font-size:12px}
-nav button.active{color:var(--gold)}
+.stat{background:#29261e;padding:15px;border-radius:10px}
+.stat strong{font-size:25px;color:var(--g)}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;background:#292720;color:white;border:1px solid var(--line);border-radius:8px}
+button{border:0;border-radius:8px;background:var(--g);padding:10px 13px;margin:4px;cursor:pointer;font-weight:bold}
+.reject{background:#a63838;color:white}
+.green{background:#28784d;color:white}
+.secondary{background:#373327;color:white}
+.item{border:1px solid var(--line);border-radius:10px;padding:13px;margin:10px 0;overflow-wrap:anywhere}
+.small{font-size:12px;color:#aaa}
 .page{display:none}
 .page.active{display:block}
-.small{color:var(--muted);font-size:13px}
-.task{border:1px solid #51452a;padding:13px;border-radius:10px;margin:10px 0}
-#message{color:var(--gold);padding:8px}
-#adFrame{width:100%;height:300px;border:0;border-radius:10px;background:#25231e}
 .hidden{display:none!important}
+nav{display:flex;gap:4px;overflow-x:auto;padding:10px 0}
+nav button{background:#302a1c;color:white;white-space:nowrap}
+nav button.active{background:var(--g);color:black}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">⚡ GOLD EARN</div>
- <button onclick="logout()">Logout</button>
+ <div class="logo">⚡ GOLD EARN ADMIN</div>
+ <p class="small">Platform Management Center</p>
+ <button onclick="logout()" class="secondary">Logout</button>
 </header>
-
 <main>
-<div id="auth">
- <div class="card">
-  <h2>Welcome to Gold Earn</h2>
-  <p class="small">Create an account and start earning.</p>
-  <input id="name" placeholder="Your full name">
-  <input id="email" type="email" placeholder="Email address">
-  <input id="password" type="password" placeholder="Password">
-  <button onclick="register()">Create Account</button>
-  <button onclick="login()" style="background:#373124;color:white">Login</button>
-  <p id="authMsg"></p>
- </div>
+
+<div id="login" class="card">
+ <h2>Admin Login</h2>
+ <p class="small">Demo credentials: admin / gold123</p>
+ <input id="adminUser" placeholder="Username">
+ <input id="adminPass" type="password" placeholder="Password">
+ <button onclick="login()">Login</button>
+ <p id="loginMsg"></p>
 </div>
 
-<div id="app" class="hidden">
-<section id="home" class="page active">
- <div class="card">
-  <p class="small">YOUR AVAILABLE BALANCE</p>
-  <div class="balance" id="balance">$0.00</div>
-  <p class="small">Your wallet balance</p>
- </div>
+<div id="panel" class="hidden">
+<nav>
+ <button class="active" onclick="go('dashboard',this)">Dashboard</button>
+ <button onclick="go('users',this)">Users</button>
+ <button onclick="go('tasks',this)">Tasks</button>
+ <button onclick="go('proofs',this)">Proofs</button>
+ <button onclick="go('ads',this)">Ads API</button>
+ <button onclick="go('withdraw',this)">Withdraw</button>
+ <button onclick="go('deposit',this)">Deposit</button>
+ <button onclick="go('balance',this)">Balance</button>
+ <button onclick="go('referrals',this)">Referrals</button>
+ <button onclick="go('notices',this)">Notices</button>
+ <button onclick="go('support',this)">Support</button>
+ <button onclick="go('settings',this)">Settings</button>
+</nav>
+
+<section id="dashboard" class="page active">
+ <h2>Dashboard Overview</h2>
  <div class="grid">
-  <div class="stat"><p class="small">Total Earned</p><h2 id="earned">$0.00</h2></div>
-  <div class="stat"><p class="small">Account Status</p><h3 id="status">Active</h3></div>
+  <div class="stat">Total Users<br><strong id="totalUsers">0</strong></div>
+  <div class="stat">Total Wallet Balance<br><strong id="totalMoney">$0</strong></div>
+  <div class="stat">Total Tasks<br><strong id="totalTasks">0</strong></div>
+  <div class="stat">Pending Proofs<br><strong id="totalProofs">0</strong></div>
+  <div class="stat">Pending Withdrawals<br><strong id="totalWithdraw">0</strong></div>
+  <div class="stat">Pending Deposits<br><strong id="totalDeposit">0</strong></div>
  </div>
  <div class="card">
-  <h2>Welcome Back!</h2>
-  <p id="welcome">User</p>
-  <p class="small">Watch advertisements and complete approved tasks to earn rewards.</p>
- </div>
- <div class="card">
-  <h3>Recent Activity</h3>
-  <div id="recent">No transactions yet.</div>
+  <h3>Platform Summary</h3>
+  <div id="summary"></div>
  </div>
 </section>
 
-<section id="watch" class="page">
- <div class="card">
-  <h2>📺 Watch & Earn</h2>
-  <p class="small">Watch authorized advertisements.</p>
-  <div id="adBox">
-   <p>Advertisement will appear here.</p>
-  </div>
-  <button onclick="loadAd()">Load Advertisement</button>
-  <p id="adMsg" class="small"></p>
-  <p class="small">Rewards are credited only after verified advertiser callbacks or admin approval.</p>
- </div>
+<section id="users" class="page">
+ <h2>User Management</h2>
+ <input id="userSearch" placeholder="Search name or email" oninput="renderUsers()">
+ <div id="userList"></div>
 </section>
 
 <section id="tasks" class="page">
- <div class="card">
-  <h2>Available Tasks</h2>
-  <div id="taskList">Loading tasks...</div>
- </div>
+ <h2>Task Approval</h2>
+ <div id="taskList"></div>
 </section>
 
-<section id="create" class="page">
- <div class="card">
-  <h2>Create Your Own Task</h2>
-  <p class="small">Your task will be published after admin approval.</p>
-  <input id="taskTitle" placeholder="Task title">
-  <textarea id="taskDesc" placeholder="Describe the task"></textarea>
-  <input id="taskReward" type="number" min="0.01" step="0.01" placeholder="Reward in USD">
-  <input id="taskSlots" type="number" min="1" placeholder="Available slots">
-  <input id="taskLink" placeholder="Task link (optional)">
-  <button onclick="createTask()">Submit Task</button>
-  <p id="createMsg"></p>
- </div>
+<section id="proofs" class="page">
+ <h2>Proof Verification</h2>
+ <div id="proofList"></div>
 </section>
 
-<section id="wallet" class="page">
+<section id="ads" class="page">
+ <h2>Advertisement Management</h2>
  <div class="card">
-  <h2>My Wallet</h2>
-  <div class="balance" id="walletBalance">$0.00</div>
-  <h3>Transactions</h3>
-  <div id="transactions">Loading...</div>
+  <label>Advertisement API / URL</label>
+  <input id="adUrl" type="url" placeholder="https://example.com/ad">
+  <label>Ad Provider</label>
+  <input id="adProvider" placeholder="Provider name">
+  <label>Reward per verified view ($)</label>
+  <input id="adReward" type="number" min="0" step=".001">
+  <label>Advertisement status</label>
+  <select id="adStatus"><option value="off">Disabled</option><option value="on">Enabled</option></select>
+  <button onclick="saveAds()">Save Ad Settings</button>
+  <p class="small">The URL is only a display setting. Real ad tracking and payment verification require the provider's official integration.</p>
+ </div>
+ <div class="card">
+  <h3>Ad Reward Requests</h3>
+  <div id="adRequests"></div>
  </div>
 </section>
 
 <section id="withdraw" class="page">
- <div class="card">
-  <h2>Withdraw Funds</h2>
-  <p class="small">Minimum withdrawal: $5.00</p>
-  <input id="withdrawAmount" type="number" min="5" step="0.01" placeholder="Amount in USD">
-  <select id="method">
-   <option value="PayPal">PayPal</option>
-   <option value="USDT">USDT</option>
-   <option value="Other">Other</option>
-  </select>
-  <input id="paymentAccount" placeholder="Your payment account">
-  <button onclick="requestWithdraw()">Submit Withdrawal</button>
-  <p id="withdrawMsg"></p>
-  <h3>My Requests</h3>
-  <div id="withdrawHistory"></div>
- </div>
+ <h2>Withdrawal Management</h2>
+ <div id="withdrawList"></div>
 </section>
 
-<section id="referral" class="page">
- <div class="card">
-  <h2>Refer & Earn</h2>
-  <p class="small">Invite friends using your referral code.</p>
-  <h2 id="refCode">Loading...</h2>
-  <button onclick="copyReferral()">Copy Referral Code</button>
-  <p class="small">Referral bonuses require admin-approved tracking.</p>
- </div>
+<section id="deposit" class="page">
+ <h2>Deposit Management</h2>
+ <div id="depositList"></div>
 </section>
 
-<section id="profile" class="page">
+<section id="balance" class="page">
+ <h2>Manual Balance Management</h2>
  <div class="card">
-  <h2>My Profile</h2>
-  <p id="profileName"></p>
-  <p id="profileEmail"></p>
-  <p id="profileId" class="small"></p>
-  <h3>Support</h3>
-  <textarea id="supportText" placeholder="Write your message"></textarea>
-  <button onclick="sendSupport()">Send Message</button>
-  <p id="supportMsg"></p>
+  <input id="balUser" placeholder="User ID">
+  <input id="balAmount" type="number" min=".01" step=".01" placeholder="Amount USD">
+  <select id="balType"><option value="credit">Add Balance</option><option value="debit">Deduct Balance</option></select>
+  <input id="balReason" placeholder="Reason">
+  <button onclick="adjustBalance()">Update Balance</button>
+ </div>
+ <h3>Transaction Records</h3>
+ <div id="allTransactions"></div>
+</section>
+
+<section id="referrals" class="page">
+ <h2>Referral Management</h2>
+ <div id="refList"></div>
+</section>
+
+<section id="notices" class="page">
+ <h2>Announcement Center</h2>
+ <input id="noticeTitle" placeholder="Notice title">
+ <textarea id="noticeBody" placeholder="Announcement details"></textarea>
+ <button onclick="publishNotice()">Publish Notice</button>
+ <div id="noticeList"></div>
+</section>
+
+<section id="support" class="page">
+ <h2>Support Inbox</h2>
+ <div id="supportList"></div>
+</section>
+
+<section id="settings" class="page">
+ <h2>Platform Settings</h2>
+ <div class="card">
+  <label>Minimum Withdrawal ($)</label>
+  <input id="minWithdraw" type="number" min="1" step=".01">
+  <label>Minimum Deposit ($)</label>
+  <input id="minDeposit" type="number" min="1" step=".01">
+  <label>Referral Reward ($)</label>
+  <input id="refReward" type="number" min="0" step=".01">
+  <label>Platform Name</label>
+  <input id="platformName" placeholder="Gold Earn">
+  <button onclick="saveSettings()">Save Settings</button>
+ </div>
+ <div class="card">
+  <h3>Data Management</h3>
+  <button class="secondary" onclick="exportData()">Export Demo Data</button>
+  <button class="reject" onclick="resetData()">Reset All Demo Data</button>
+  <p class="small">Reset is permanent for this browser's local demo data.</p>
  </div>
 </section>
 </div>
 </main>
 
-<nav id="nav" class="hidden">
- <button class="active" onclick="showPage('home',this)">⌂<br>Home</button>
- <button onclick="showPage('watch',this)">▶<br>Watch</button>
- <button onclick="showPage('tasks',this)">☷<br>Tasks</button>
- <button onclick="showPage('create',this)">＋<br>Create</button>
- <button onclick="showPage('wallet',this)">＄<br>Wallet</button>
- <button onclick="showPage('profile',this)">♙<br>Profile</button>
-</nav>
-
 <script>
-// =====================================
-// 1. FIREBASE CONFIGURATION
-// =====================================
-const firebaseConfig = {
- apiKey:"YOUR_API_KEY",
- authDomain:"YOUR_PROJECT.firebaseapp.com",
- projectId:"YOUR_PROJECT_ID",
- storageBucket:"YOUR_PROJECT.appspot.com",
- messagingSenderId:"YOUR_SENDER_ID",
- appId:"YOUR_APP_ID"
-};
+const KEY="goldEarnDemo_v1";
+let db=JSON.parse(localStorage.getItem(KEY)||"null");
+if(!db)db={users:[],tasks:[],submissions:[],transactions:[],withdrawals:[],deposits:[],notices:[],support:[],ads:{url:"",provider:"",reward:0,status:"off"},adRequests:[]};
 
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth();
-const db=firebase.firestore();
-
-let currentUser=null;
-let userData=null;
-let unsubscribeUser=null;
-let unsubscribeTasks=null;
-let unsubscribeTx=null;
-
-// =====================================
-// 2. HELPER FUNCTIONS
-// =====================================
+let logged=false;
 const $=id=>document.getElementById(id);
-const money=n=>"$"+Number(n||0).toFixed(2);
-const msg=(id,text)=>$(id).textContent=text;
+const usd=n=>"$"+Number(n||0).toFixed(2);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const uid=()=>Math.random().toString(36).slice(2,11);
 
-function showApp(){
- $("auth").classList.add("hidden");
- $("app").classList.remove("hidden");
- $("nav").classList.remove("hidden");
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
-function showPage(page,button){
+function user(id){return db.users.find(x=>x.id===id)}
+function tx(u,amount,type,detail){
+ db.transactions.unshift({id:uid(),userId:u.id,amount,type,detail,date:new Date().toISOString()});
+}
+function adminCheck(){
+ if(!logged)throw Error("Admin login required.");
+}
+function login(){
+ if($("adminUser").value==="admin"&&$("adminPass").value==="gold123"){
+  logged=true;$("login").classList.add("hidden");
+  $("panel").classList.remove("hidden");refresh();
+ }else $("loginMsg").textContent="Incorrect login details.";
+}
+function logout(){
+ logged=false;location.reload();
+}
+function go(id,b){
+ if(!logged)return;
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- $(page).classList.add("active");
+ $(id).classList.add("active");
  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
- if(button)button.classList.add("active");
- if(page==="tasks")loadTasks();
- if(page==="wallet")loadTransactions();
- if(page==="withdraw")loadWithdrawals();
+ b.classList.add("active");refresh();
 }
 
-function clean(value){
- return String(value||"").trim();
+// ====================================
+// DASHBOARD
+// ====================================
+function refresh(){
+ if(!logged)return;
+ $("totalUsers").textContent=db.users.length;
+ $("totalMoney").textContent=usd(db.users.reduce((a,u)=>a+Number(u.balance),0));
+ $("totalTasks").textContent=db.tasks.length;
+ $("totalProofs").textContent=db.submissions.filter(x=>x.status==="pending").length;
+ $("totalWithdraw").textContent=db.withdrawals.filter(x=>x.status==="pending").length;
+ $("totalDeposit").textContent=db.deposits.filter(x=>x.status==="pending").length;
+ $("summary").innerHTML=`
+ <p>Approved Tasks: ${db.tasks.filter(x=>x.status==="approved").length}</p>
+ <p>Suspended Users: ${db.users.filter(x=>x.status==="banned").length}</p>
+ <p>Approved Proofs: ${db.submissions.filter(x=>x.status==="approved").length}</p>
+ <p>Completed Withdrawals: ${db.withdrawals.filter(x=>x.status==="paid").length}</p>`;
+ renderUsers();renderTasks();renderProofs();renderWithdrawals();
+ renderDeposits();renderAds();renderTransactions();renderNotices();
+ renderSupport();renderReferrals();loadSettings();
 }
 
-// =====================================
-// 3. REGISTER
-// =====================================
-async function register(){
- const name=clean($("name").value);
- const email=clean($("email").value);
- const password=$("password").value;
- if(!name||!email||password.length<6){
-  return msg("authMsg","Enter name, email and a password of 6+ characters.");
- }
- try{
-  const result=await auth.createUserWithEmailAndPassword(email,password);
-  await result.user.updateProfile({displayName:name});
-  await db.collection("users").doc(result.user.uid).set({
-   name,email,
-   balance:0,
-   totalEarned:0,
-   status:"active",
-   referralCode:result.user.uid.slice(0,8).toUpperCase(),
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  msg("authMsg","Account created!");
- }catch(e){msg("authMsg",e.message);}
+// ====================================
+// USER MANAGEMENT
+// ====================================
+function renderUsers(){
+ if(!logged)return;
+ const q=$("userSearch").value.toLowerCase();
+ const list=db.users.filter(u=>(u.name+u.email).toLowerCase().includes(q));
+ $("userList").innerHTML=list.map(u=>`
+ <div class="item">
+ <h3>${esc(u.name)}</h3>
+ <p>${esc(u.email)}</p>
+ <p>ID: ${esc(u.id)}</p>
+ <p>Balance: ${usd(u.balance)}</p>
+ <p>Status: ${esc(u.status)}</p>
+ <button onclick="ban('${u.id}')">${u.status==="banned"?"Unban":"Ban"}</button>
+ </div>`).join("")||"No users.";
+}
+function ban(id){
+ adminCheck();const u=user(id);if(!u)return;
+ u.status=u.status==="banned"?"active":"banned";
+ save();refresh();
 }
 
-// =====================================
-// 4. LOGIN / LOGOUT
-// =====================================
-async function login(){
- try{
-  await auth.signInWithEmailAndPassword(
-   clean($("email").value),$("password").value
-  );
- }catch(e){msg("authMsg",e.message);}
+// ====================================
+// TASK APPROVAL
+// ====================================
+function renderTasks(){
+ $("taskList").innerHTML=db.tasks.filter(x=>x.status==="pending").map(t=>`
+ <div class="item">
+ <h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p>
+ <p>Reward: ${usd(t.reward)} | Slots: ${t.slots}</p>
+ <p>Owner: ${esc(user(t.owner)?.email||"Unknown")}</p>
+ <button onclick="approveTask('${t.id}')">Approve</button>
+ <button class="reject" onclick="rejectTask('${t.id}')">Reject</button>
+ </div>`).join("")||"No pending tasks.";
+}
+function approveTask(id){
+ adminCheck();const t=db.tasks.find(x=>x.id===id);if(!t)return;
+ t.status="approved";save();refresh();
+}
+function rejectTask(id){
+ adminCheck();const t=db.tasks.find(x=>x.id===id);if(!t)return;
+ t.status="rejected";save();refresh();
 }
 
-async function logout(){
- if(unsubscribeUser)unsubscribeUser();
- if(unsubscribeTasks)unsubscribeTasks();
- if(unsubscribeTx)unsubscribeTx();
- await auth.signOut();
- location.reload();
+// ====================================
+// PROOF VERIFICATION
+// ====================================
+function renderProofs(){
+ $("proofList").innerHTML=db.submissions.filter(x=>x.status==="pending").map(s=>`
+ <div class="item">
+ <p>User: ${esc(user(s.userId)?.email||"Unknown")}</p>
+ <p>Task: ${esc(db.tasks.find(t=>t.id===s.taskId)?.title||s.taskId)}</p>
+ <p>Proof: ${esc(s.proof)}</p>
+ <p>Reward: ${usd(s.reward)}</p>
+ <button onclick="approveProof('${s.id}')">Approve & Pay</button>
+ <button class="reject" onclick="rejectProof('${s.id}')">Reject</button>
+ </div>`).join("")||"No pending proofs.";
+}
+function approveProof(id){
+ adminCheck();
+ const s=db.submissions.find(x=>x.id===id);
+ if(!s||s.status!=="pending")return;
+ const u=user(s.userId);
+ const t=db.tasks.find(x=>x.id===s.taskId);
+ if(!u||!t||t.status!=="approved")return alert("Invalid user or task.");
+ if(t.slots<=0)return alert("No remaining slots.");
+ if(!confirm("Approve reward "+usd(s.reward)+"?"))return;
+ s.status="approved";
+ t.slots--;
+ u.balance+=s.reward;u.earned+=s.reward;
+ tx(u,s.reward,"Task reward","Approved task: "+t.title);
+ save();refresh();alert("Reward credited.");
+}
+function rejectProof(id){
+ adminCheck();const s=db.submissions.find(x=>x.id===id);
+ if(!s||s.status!=="pending")return;
+ s.status="rejected";save();refresh();
 }
 
-// =====================================
-// 5. USER ACCOUNT
-// =====================================
-auth.onAuthStateChanged(async user=>{
- if(!user){
-  currentUser=null;
-  $("auth").classList.remove("hidden");
-  $("app").classList.add("hidden");
-  $("nav").classList.add("hidden");
-  return;
- }
- currentUser=user;
- const ref=db.collection("users").doc(user.uid);
- const snapshot=await ref.get();
- if(!snapshot.exists){
-  await ref.set({
-   name:user.displayName||"User",
-   email:user.email,
-   balance:0,totalEarned:0,status:"active",
-   referralCode:user.uid.slice(0,8).toUpperCase(),
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
- }
- showApp();
- $("profileName").textContent=user.displayName||"User";
- $("profileEmail").textContent=user.email;
- $("profileId").textContent="UID: "+user.uid;
- $("welcome").textContent="Hello, "+(user.displayName||"User");
- listenUser();
-});
-
-// =====================================
-// 6. LIVE WALLET
-// =====================================
-function listenUser(){
- if(unsubscribeUser)unsubscribeUser();
- unsubscribeUser=db.collection("users").doc(currentUser.uid)
- .onSnapshot(s=>{
-  if(!s.exists)return;
-  userData=s.data();
-  $("balance").textContent=money(userData.balance);
-  $("walletBalance").textContent=money(userData.balance);
-  $("earned").textContent=money(userData.totalEarned);
-  $("status").textContent=userData.status||"Active";
-  $("refCode").textContent=userData.referralCode||"Not assigned";
-  if(userData.status==="banned"){
-   alert("Your account has been suspended.");
-   logout();
-  }
- });
+// ====================================
+// AD API SETTINGS
+// ====================================
+function renderAds(){
+ $("adUrl").value=db.ads.url||"";
+ $("adProvider").value=db.ads.provider||"";
+ $("adReward").value=db.ads.reward||0;
+ $("adStatus").value=db.ads.status||"off";
+ $("adRequests").innerHTML=db.adRequests.map(x=>`
+ <div class="item">${esc(x.userId)} · ${usd(x.reward)} · ${esc(x.status)}</div>`).join("")||"No requests.";
+}
+function saveAds(){
+ adminCheck();
+ const url=$("adUrl").value.trim();
+ if(url){try{if(new URL(url).protocol!=="https:")throw Error();}catch(e){return alert("HTTPS URL required.");}}
+ db.ads={url,provider:$("adProvider").value.trim(),reward:Number($("adReward").value)||0,status:$("adStatus").value};
+ save();alert("Ad settings saved.");refresh();
 }
 
-// =====================================
-// 7. LOAD ADVERTISEMENT
-// =====================================
-async function loadAd(){
- msg("adMsg","Loading advertisement...");
- try{
-  const s=await db.collection("settings").doc("ads").get();
-  const url=s.exists?s.data().adUrl:"";
-  if(!url){
-   return msg("adMsg","Advertisement is not configured yet.");
-  }
-  const parsed=new URL(url);
-  if(!["https:","http:"].includes(parsed.protocol)){
-   throw new Error("Invalid advertisement URL.");
-  }
-  $("adBox").innerHTML="";
-  const frame=document.createElement("iframe");
-  frame.id="adFrame";
-  frame.src=parsed.href;
-  frame.title="Advertisement";
-  frame.referrerPolicy="strict-origin-when-cross-origin";
-  $("adBox").appendChild(frame);
-  msg("adMsg","Advertisement loaded. Reward is subject to verification.");
- }catch(e){msg("adMsg",e.message);}
+// ====================================
+// WITHDRAWAL APPROVAL
+// ====================================
+function renderWithdrawals(){
+ $("withdrawList").innerHTML=db.withdrawals.filter(x=>x.status==="pending").map(x=>`
+ <div class="item">
+ <h3>${usd(x.amount)}</h3>
+ <p>User: ${esc(user(x.userId)?.email||"Unknown")}</p>
+ <p>Method: ${esc(x.method)}</p>
+ <p>Account: ${esc(x.account)}</p>
+ <button class="green" onclick="payWithdraw('${x.id}')">Mark Paid</button>
+ <button class="reject" onclick="rejectWithdraw('${x.id}')">Reject & Refund</button>
+ </div>`).join("")||"No pending requests.";
+}
+function payWithdraw(id){
+ adminCheck();const w=db.withdrawals.find(x=>x.id===id);
+ if(!w||w.status!=="pending")return;
+ if(!confirm("Confirm the payment was actually sent?"))return;
+ w.status="paid";w.paidAt=new Date().toISOString();
+ const u=user(w.userId);if(u)tx(u,-w.amount,"Withdrawal paid","Admin confirmed payment");
+ save();refresh();
+}
+function rejectWithdraw(id){
+ adminCheck();const w=db.withdrawals.find(x=>x.id===id);
+ if(!w||w.status!=="pending")return;
+ const u=user(w.userId);if(!u)return;
+ u.balance+=w.amount;
+ tx(u,w.amount,"Withdrawal refund","Request rejected");
+ w.status="rejected";
+ save();refresh();
 }
 
-// =====================================
-// 8. LOAD APPROVED TASKS
-// =====================================
-async function loadTasks(){
- const box=$("taskList");
- box.textContent="Loading...";
- try{
-  const s=await db.collection("tasks")
-   .where("status","==","approved").limit(50).get();
-  box.innerHTML="";
-  s.forEach(doc=>{
-   const t=doc.data();
-   const div=document.createElement("div");
-   div.className="task";
-   const title=document.createElement("h3");
-   title.textContent=t.title;
-   const desc=document.createElement("p");
-   desc.textContent=t.description;
-   const reward=document.createElement("p");
-   reward.textContent="Reward: "+money(t.reward);
-   const btn=document.createElement("button");
-   btn.textContent="Submit Proof";
-   btn.onclick=()=>submitProof(doc.id);
-   div.append(title,desc,reward,btn);
-   box.appendChild(div);
-  });
-  if(!s.size)box.textContent="No approved tasks yet.";
- }catch(e){box.textContent=e.message;}
+// ====================================
+// DEPOSIT MANAGEMENT
+// ====================================
+function renderDeposits(){
+ $("depositList").innerHTML=db.deposits.filter(x=>x.status==="pending").map(d=>`
+ <div class="item">
+ <h3>${usd(d.amount)}</h3>
+ <p>User: ${esc(user(d.userId)?.email||"Unknown")}</p>
+ <p>Method: ${esc(d.method)}</p>
+ <p>Reference: ${esc(d.reference)}</p>
+ <button class="green" onclick="approveDeposit('${d.id}')">Verify & Credit</button>
+ <button class="reject" onclick="rejectDeposit('${d.id}')">Reject</button>
+ </div>`).join("")||"No pending deposits.";
+}
+function approveDeposit(id){
+ adminCheck();const d=db.deposits.find(x=>x.id===id);
+ if(!d||d.status!=="pending")return;
+ if(!confirm("Confirm that money was actually received?"))return;
+ const u=user(d.userId);if(!u)return;
+ d.status="approved";u.balance+=d.amount;
+ tx(u,d.amount,"Deposit","Admin verified deposit");
+ save();refresh();
+}
+function rejectDeposit(id){
+ adminCheck();const d=db.deposits.find(x=>x.id===id);
+ if(!d||d.status!=="pending")return;
+ d.status="rejected";save();refresh();
 }
 
-async function submitProof(taskId){
- const proof=prompt("Enter your proof URL or description:");
- if(!proof)return;
- try{
-  await db.collection("submissions").add({
-   taskId,userId:currentUser.uid,
-   userEmail:currentUser.email,
-   proof:clean(proof),
-   status:"pending",
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  alert("Proof submitted. Waiting for admin approval.");
- }catch(e){alert(e.message);}
+// ====================================
+// BALANCE MANAGEMENT
+// ====================================
+function adjustBalance(){
+ adminCheck();
+ const u=user($("balUser").value.trim());
+ const amount=Number($("balAmount").value);
+ const reason=$("balReason").value.trim();
+ if(!u||amount<=0||!Number.isFinite(amount)||!reason)return alert("Invalid details.");
+ const delta=$("balType").value==="credit"?amount:-amount;
+ if(u.balance+delta<0)return alert("Insufficient balance.");
+ u.balance+=delta;
+ if(delta>0)u.earned+=delta;
+ tx(u,delta,"Admin adjustment",reason);
+ save();refresh();alert("Balance updated.");
+}
+function renderTransactions(){
+ $("allTransactions").innerHTML=db.transactions.slice(0,100).map(x=>`
+ <div class="item">${esc(user(x.userId)?.email||"Unknown")} · ${usd(x.amount)}
+ <p class="small">${esc(x.type)} · ${esc(x.detail)}</p></div>`).join("")||"No transactions.";
 }
 
-// =====================================
-// 9. CREATE TASK
-// =====================================
-async function createTask(){
- const title=clean($("taskTitle").value);
- const description=clean($("taskDesc").value);
- const reward=Number($("taskReward").value);
- const slots=Number($("taskSlots").value);
- const link=clean($("taskLink").value);
- if(!title||!description||reward<=0||slots<1){
-  return msg("createMsg","Please fill all required fields.");
- }
- try{
-  await db.collection("tasks").add({
-   title,description,reward,slots,link,
-   ownerId:currentUser.uid,
-   ownerEmail:currentUser.email,
-   status:"pending",
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  msg("createMsg","Task sent to admin for approval!");
-  ["taskTitle","taskDesc","taskReward","taskSlots","taskLink"]
-  .forEach(id=>$(id).value="");
- }catch(e){msg("createMsg",e.message);}
+// ====================================
+// REFERRAL MANAGEMENT
+// ====================================
+function renderReferrals(){
+ $("refList").innerHTML=db.users.filter(x=>x.referredBy).map(x=>`
+ <div class="item">${esc(x.name)} · Invited by: ${esc(user(x.referredBy)?.name||"Unknown")}</div>`).join("")||"No referrals.";
 }
 
-// =====================================
-// 10. TRANSACTIONS
-// =====================================
-async function loadTransactions(){
- const box=$("transactions");
- box.textContent="Loading...";
- try{
-  const s=await db.collection("transactions")
-   .where("userId","==",currentUser.uid)
-   .limit(50).get();
-  box.innerHTML="";
-  s.forEach(d=>{
-   const x=d.data();
-   const p=document.createElement("p");
-   p.textContent=(x.type||"Transaction")+" : "+money(x.amount);
-   box.appendChild(p);
-  });
-  if(!s.size)box.textContent="No transactions.";
- }catch(e){box.textContent=e.message;}
+// ====================================
+// NOTICES
+// ====================================
+function publishNotice(){
+ adminCheck();
+ const title=$("noticeTitle").value.trim(),body=$("noticeBody").value.trim();
+ if(!title||!body)return alert("Enter notice.");
+ db.notices.push({id:uid(),title,body,status:"published",date:new Date().toISOString()});
+ $("noticeTitle").value="";$("noticeBody").value="";
+ save();refresh();alert("Notice published.");
+}
+function renderNotices(){
+ $("noticeList").innerHTML=db.notices.map(n=>`
+ <div class="item"><b>${esc(n.title)}</b><p>${esc(n.body)}</p>
+ <button class="reject" onclick="deleteNotice('${n.id}')">Delete</button></div>`).join("")||"No notices.";
+}
+function deleteNotice(id){
+ adminCheck();db.notices=db.notices.filter(x=>x.id!==id);save();refresh();
 }
 
-// =====================================
-// 11. WITHDRAW REQUEST
-// =====================================
-async function requestWithdraw(){
- const amount=Number($("withdrawAmount").value);
- const method=$("method").value;
- const account=clean($("paymentAccount").value);
- if(amount<5||!account){
-  return msg("withdrawMsg","Minimum $5 and payment account required.");
- }
- if(amount>Number(userData?.balance||0)){
-  return msg("withdrawMsg","Insufficient balance.");
- }
- try{
-  await db.collection("withdrawals").add({
-   userId:currentUser.uid,
-   email:currentUser.email,
-   amount,method,account,
-   status:"pending",
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  msg("withdrawMsg","Withdrawal request submitted!");
-  $("withdrawAmount").value="";
- }catch(e){msg("withdrawMsg",e.message);}
+// ====================================
+// SUPPORT INBOX
+// ====================================
+function renderSupport(){
+ $("supportList").innerHTML=db.support.map(s=>`
+ <div class="item">
+ <p>User: ${esc(user(s.userId)?.email||"Unknown")}</p>
+ <p>${esc(s.text)}</p>
+ <p>Status: ${esc(s.status)}</p>
+ <button onclick="readSupport('${s.id}')">Mark Read</button>
+ <button class="reject" onclick="deleteSupport('${s.id}')">Delete</button>
+ </div>`).join("")||"No messages.";
+}
+function readSupport(id){
+ adminCheck();const s=db.support.find(x=>x.id===id);
+ if(s)s.status="read";save();refresh();
+}
+function deleteSupport(id){
+ adminCheck();db.support=db.support.filter(x=>x.id!==id);save();refresh();
 }
 
-async function loadWithdrawals(){
- const box=$("withdrawHistory");
- box.textContent="Loading...";
- try{
-  const s=await db.collection("withdrawals")
-   .where("userId","==",currentUser.uid).limit(30).get();
-  box.innerHTML="";
-  s.forEach(d=>{
-   const x=d.data();
-   const p=document.createElement("p");
-   p.textContent=money(x.amount)+" - "+x.status;
-   box.appendChild(p);
-  });
-  if(!s.size)box.textContent="No withdrawal requests.";
- }catch(e){box.textContent=e.message;}
+// ====================================
+// PLATFORM SETTINGS
+// ====================================
+function loadSettings(){
+ $("minWithdraw").value=db.settings?.minWithdraw||5;
+ $("minDeposit").value=db.settings?.minDeposit||1;
+ $("refReward").value=db.settings?.refReward||0;
+ $("platformName").value=db.settings?.platformName||"Gold Earn";
+}
+function saveSettings(){
+ adminCheck();
+ db.settings={
+  minWithdraw:Number($("minWithdraw").value),
+  minDeposit:Number($("minDeposit").value),
+  refReward:Number($("refReward").value),
+  platformName:$("platformName").value.trim()
+ };
+ save();alert("Settings saved.");
 }
 
-// =====================================
-// 12. REFERRAL
-// =====================================
-function copyReferral(){
- const code=userData?.referralCode||"";
- if(code)navigator.clipboard.writeText(code)
- .then(()=>alert("Referral code copied!"));
+// ====================================
+// EXPORT / RESET
+// ====================================
+function exportData(){
+ adminCheck();
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="gold-earn-demo-data.json";
+ a.click();URL.revokeObjectURL(a.href);
 }
-
-// =====================================
-// 13. SUPPORT
-// =====================================
-async function sendSupport(){
- const text=clean($("supportText").value);
- if(!text)return msg("supportMsg","Write a message first.");
- try{
-  await db.collection("support").add({
-   userId:currentUser.uid,
-   email:currentUser.email,
-   message:text,status:"unread",
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  $("supportText").value="";
-  msg("supportMsg","Message sent successfully.");
- }catch(e){msg("supportMsg",e.message);}
+function resetData(){
+ adminCheck();
+ if(!confirm("Delete ALL demo data?"))return;
+ if(!confirm("This cannot be undone. Continue?"))return;
+ localStorage.removeItem(KEY);location.reload();
 }
 </script>
 </body>
- </html>
- 
+  </html>
+  
