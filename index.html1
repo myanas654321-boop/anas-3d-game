@@ -1,0 +1,510 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold Earn - Watch & Earn</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{--gold:#e9bb55;--bg:#10100f;--panel:#1b1a17;--muted:#aaa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
+header{background:#181711;padding:17px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #51401f}
+.logo{color:var(--gold);font-weight:bold;font-size:22px}
+button{background:var(--gold);color:#17130b;border:0;padding:12px 16px;border-radius:9px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+input,textarea,select{width:100%;padding:13px;background:#24231f;color:white;border:1px solid #514a37;border-radius:9px;margin:7px 0}
+main{max-width:850px;margin:auto;padding:15px;padding-bottom:100px}
+.card{background:var(--panel);padding:17px;border:1px solid #383326;border-radius:14px;margin:12px 0}
+h2,h3{color:var(--gold);margin-top:5px}
+.balance{font-size:32px;color:var(--gold);font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#27251e;padding:15px;border-radius:12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#181711;display:flex;justify-content:space-around;padding:12px 3px;border-top:1px solid #51401f;z-index:5}
+nav button{background:transparent;color:white;padding:9px 5px;font-size:12px}
+nav button.active{color:var(--gold)}
+.page{display:none}
+.page.active{display:block}
+.small{color:var(--muted);font-size:13px}
+.task{border:1px solid #51452a;padding:13px;border-radius:10px;margin:10px 0}
+#message{color:var(--gold);padding:8px}
+#adFrame{width:100%;height:300px;border:0;border-radius:10px;background:#25231e}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">⚡ GOLD EARN</div>
+ <button onclick="logout()">Logout</button>
+</header>
+
+<main>
+<div id="auth">
+ <div class="card">
+  <h2>Welcome to Gold Earn</h2>
+  <p class="small">Create an account and start earning.</p>
+  <input id="name" placeholder="Your full name">
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="register()">Create Account</button>
+  <button onclick="login()" style="background:#373124;color:white">Login</button>
+  <p id="authMsg"></p>
+ </div>
+</div>
+
+<div id="app" class="hidden">
+<section id="home" class="page active">
+ <div class="card">
+  <p class="small">YOUR AVAILABLE BALANCE</p>
+  <div class="balance" id="balance">$0.00</div>
+  <p class="small">Your wallet balance</p>
+ </div>
+ <div class="grid">
+  <div class="stat"><p class="small">Total Earned</p><h2 id="earned">$0.00</h2></div>
+  <div class="stat"><p class="small">Account Status</p><h3 id="status">Active</h3></div>
+ </div>
+ <div class="card">
+  <h2>Welcome Back!</h2>
+  <p id="welcome">User</p>
+  <p class="small">Watch advertisements and complete approved tasks to earn rewards.</p>
+ </div>
+ <div class="card">
+  <h3>Recent Activity</h3>
+  <div id="recent">No transactions yet.</div>
+ </div>
+</section>
+
+<section id="watch" class="page">
+ <div class="card">
+  <h2>📺 Watch & Earn</h2>
+  <p class="small">Watch authorized advertisements.</p>
+  <div id="adBox">
+   <p>Advertisement will appear here.</p>
+  </div>
+  <button onclick="loadAd()">Load Advertisement</button>
+  <p id="adMsg" class="small"></p>
+  <p class="small">Rewards are credited only after verified advertiser callbacks or admin approval.</p>
+ </div>
+</section>
+
+<section id="tasks" class="page">
+ <div class="card">
+  <h2>Available Tasks</h2>
+  <div id="taskList">Loading tasks...</div>
+ </div>
+</section>
+
+<section id="create" class="page">
+ <div class="card">
+  <h2>Create Your Own Task</h2>
+  <p class="small">Your task will be published after admin approval.</p>
+  <input id="taskTitle" placeholder="Task title">
+  <textarea id="taskDesc" placeholder="Describe the task"></textarea>
+  <input id="taskReward" type="number" min="0.01" step="0.01" placeholder="Reward in USD">
+  <input id="taskSlots" type="number" min="1" placeholder="Available slots">
+  <input id="taskLink" placeholder="Task link (optional)">
+  <button onclick="createTask()">Submit Task</button>
+  <p id="createMsg"></p>
+ </div>
+</section>
+
+<section id="wallet" class="page">
+ <div class="card">
+  <h2>My Wallet</h2>
+  <div class="balance" id="walletBalance">$0.00</div>
+  <h3>Transactions</h3>
+  <div id="transactions">Loading...</div>
+ </div>
+</section>
+
+<section id="withdraw" class="page">
+ <div class="card">
+  <h2>Withdraw Funds</h2>
+  <p class="small">Minimum withdrawal: $5.00</p>
+  <input id="withdrawAmount" type="number" min="5" step="0.01" placeholder="Amount in USD">
+  <select id="method">
+   <option value="PayPal">PayPal</option>
+   <option value="USDT">USDT</option>
+   <option value="Other">Other</option>
+  </select>
+  <input id="paymentAccount" placeholder="Your payment account">
+  <button onclick="requestWithdraw()">Submit Withdrawal</button>
+  <p id="withdrawMsg"></p>
+  <h3>My Requests</h3>
+  <div id="withdrawHistory"></div>
+ </div>
+</section>
+
+<section id="referral" class="page">
+ <div class="card">
+  <h2>Refer & Earn</h2>
+  <p class="small">Invite friends using your referral code.</p>
+  <h2 id="refCode">Loading...</h2>
+  <button onclick="copyReferral()">Copy Referral Code</button>
+  <p class="small">Referral bonuses require admin-approved tracking.</p>
+ </div>
+</section>
+
+<section id="profile" class="page">
+ <div class="card">
+  <h2>My Profile</h2>
+  <p id="profileName"></p>
+  <p id="profileEmail"></p>
+  <p id="profileId" class="small"></p>
+  <h3>Support</h3>
+  <textarea id="supportText" placeholder="Write your message"></textarea>
+  <button onclick="sendSupport()">Send Message</button>
+  <p id="supportMsg"></p>
+ </div>
+</section>
+</div>
+</main>
+
+<nav id="nav" class="hidden">
+ <button class="active" onclick="showPage('home',this)">⌂<br>Home</button>
+ <button onclick="showPage('watch',this)">▶<br>Watch</button>
+ <button onclick="showPage('tasks',this)">☷<br>Tasks</button>
+ <button onclick="showPage('create',this)">＋<br>Create</button>
+ <button onclick="showPage('wallet',this)">＄<br>Wallet</button>
+ <button onclick="showPage('profile',this)">♙<br>Profile</button>
+</nav>
+
+<script>
+// =====================================
+// 1. FIREBASE CONFIGURATION
+// =====================================
+const firebaseConfig = {
+ apiKey:"YOUR_API_KEY",
+ authDomain:"YOUR_PROJECT.firebaseapp.com",
+ projectId:"YOUR_PROJECT_ID",
+ storageBucket:"YOUR_PROJECT.appspot.com",
+ messagingSenderId:"YOUR_SENDER_ID",
+ appId:"YOUR_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+let currentUser=null;
+let userData=null;
+let unsubscribeUser=null;
+let unsubscribeTasks=null;
+let unsubscribeTx=null;
+
+// =====================================
+// 2. HELPER FUNCTIONS
+// =====================================
+const $=id=>document.getElementById(id);
+const money=n=>"$"+Number(n||0).toFixed(2);
+const msg=(id,text)=>$(id).textContent=text;
+
+function showApp(){
+ $("auth").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("nav").classList.remove("hidden");
+}
+
+function showPage(page,button){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ $(page).classList.add("active");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ if(button)button.classList.add("active");
+ if(page==="tasks")loadTasks();
+ if(page==="wallet")loadTransactions();
+ if(page==="withdraw")loadWithdrawals();
+}
+
+function clean(value){
+ return String(value||"").trim();
+}
+
+// =====================================
+// 3. REGISTER
+// =====================================
+async function register(){
+ const name=clean($("name").value);
+ const email=clean($("email").value);
+ const password=$("password").value;
+ if(!name||!email||password.length<6){
+  return msg("authMsg","Enter name, email and a password of 6+ characters.");
+ }
+ try{
+  const result=await auth.createUserWithEmailAndPassword(email,password);
+  await result.user.updateProfile({displayName:name});
+  await db.collection("users").doc(result.user.uid).set({
+   name,email,
+   balance:0,
+   totalEarned:0,
+   status:"active",
+   referralCode:result.user.uid.slice(0,8).toUpperCase(),
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  msg("authMsg","Account created!");
+ }catch(e){msg("authMsg",e.message);}
+}
+
+// =====================================
+// 4. LOGIN / LOGOUT
+// =====================================
+async function login(){
+ try{
+  await auth.signInWithEmailAndPassword(
+   clean($("email").value),$("password").value
+  );
+ }catch(e){msg("authMsg",e.message);}
+}
+
+async function logout(){
+ if(unsubscribeUser)unsubscribeUser();
+ if(unsubscribeTasks)unsubscribeTasks();
+ if(unsubscribeTx)unsubscribeTx();
+ await auth.signOut();
+ location.reload();
+}
+
+// =====================================
+// 5. USER ACCOUNT
+// =====================================
+auth.onAuthStateChanged(async user=>{
+ if(!user){
+  currentUser=null;
+  $("auth").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  $("nav").classList.add("hidden");
+  return;
+ }
+ currentUser=user;
+ const ref=db.collection("users").doc(user.uid);
+ const snapshot=await ref.get();
+ if(!snapshot.exists){
+  await ref.set({
+   name:user.displayName||"User",
+   email:user.email,
+   balance:0,totalEarned:0,status:"active",
+   referralCode:user.uid.slice(0,8).toUpperCase(),
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+ }
+ showApp();
+ $("profileName").textContent=user.displayName||"User";
+ $("profileEmail").textContent=user.email;
+ $("profileId").textContent="UID: "+user.uid;
+ $("welcome").textContent="Hello, "+(user.displayName||"User");
+ listenUser();
+});
+
+// =====================================
+// 6. LIVE WALLET
+// =====================================
+function listenUser(){
+ if(unsubscribeUser)unsubscribeUser();
+ unsubscribeUser=db.collection("users").doc(currentUser.uid)
+ .onSnapshot(s=>{
+  if(!s.exists)return;
+  userData=s.data();
+  $("balance").textContent=money(userData.balance);
+  $("walletBalance").textContent=money(userData.balance);
+  $("earned").textContent=money(userData.totalEarned);
+  $("status").textContent=userData.status||"Active";
+  $("refCode").textContent=userData.referralCode||"Not assigned";
+  if(userData.status==="banned"){
+   alert("Your account has been suspended.");
+   logout();
+  }
+ });
+}
+
+// =====================================
+// 7. LOAD ADVERTISEMENT
+// =====================================
+async function loadAd(){
+ msg("adMsg","Loading advertisement...");
+ try{
+  const s=await db.collection("settings").doc("ads").get();
+  const url=s.exists?s.data().adUrl:"";
+  if(!url){
+   return msg("adMsg","Advertisement is not configured yet.");
+  }
+  const parsed=new URL(url);
+  if(!["https:","http:"].includes(parsed.protocol)){
+   throw new Error("Invalid advertisement URL.");
+  }
+  $("adBox").innerHTML="";
+  const frame=document.createElement("iframe");
+  frame.id="adFrame";
+  frame.src=parsed.href;
+  frame.title="Advertisement";
+  frame.referrerPolicy="strict-origin-when-cross-origin";
+  $("adBox").appendChild(frame);
+  msg("adMsg","Advertisement loaded. Reward is subject to verification.");
+ }catch(e){msg("adMsg",e.message);}
+}
+
+// =====================================
+// 8. LOAD APPROVED TASKS
+// =====================================
+async function loadTasks(){
+ const box=$("taskList");
+ box.textContent="Loading...";
+ try{
+  const s=await db.collection("tasks")
+   .where("status","==","approved").limit(50).get();
+  box.innerHTML="";
+  s.forEach(doc=>{
+   const t=doc.data();
+   const div=document.createElement("div");
+   div.className="task";
+   const title=document.createElement("h3");
+   title.textContent=t.title;
+   const desc=document.createElement("p");
+   desc.textContent=t.description;
+   const reward=document.createElement("p");
+   reward.textContent="Reward: "+money(t.reward);
+   const btn=document.createElement("button");
+   btn.textContent="Submit Proof";
+   btn.onclick=()=>submitProof(doc.id);
+   div.append(title,desc,reward,btn);
+   box.appendChild(div);
+  });
+  if(!s.size)box.textContent="No approved tasks yet.";
+ }catch(e){box.textContent=e.message;}
+}
+
+async function submitProof(taskId){
+ const proof=prompt("Enter your proof URL or description:");
+ if(!proof)return;
+ try{
+  await db.collection("submissions").add({
+   taskId,userId:currentUser.uid,
+   userEmail:currentUser.email,
+   proof:clean(proof),
+   status:"pending",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  alert("Proof submitted. Waiting for admin approval.");
+ }catch(e){alert(e.message);}
+}
+
+// =====================================
+// 9. CREATE TASK
+// =====================================
+async function createTask(){
+ const title=clean($("taskTitle").value);
+ const description=clean($("taskDesc").value);
+ const reward=Number($("taskReward").value);
+ const slots=Number($("taskSlots").value);
+ const link=clean($("taskLink").value);
+ if(!title||!description||reward<=0||slots<1){
+  return msg("createMsg","Please fill all required fields.");
+ }
+ try{
+  await db.collection("tasks").add({
+   title,description,reward,slots,link,
+   ownerId:currentUser.uid,
+   ownerEmail:currentUser.email,
+   status:"pending",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  msg("createMsg","Task sent to admin for approval!");
+  ["taskTitle","taskDesc","taskReward","taskSlots","taskLink"]
+  .forEach(id=>$(id).value="");
+ }catch(e){msg("createMsg",e.message);}
+}
+
+// =====================================
+// 10. TRANSACTIONS
+// =====================================
+async function loadTransactions(){
+ const box=$("transactions");
+ box.textContent="Loading...";
+ try{
+  const s=await db.collection("transactions")
+   .where("userId","==",currentUser.uid)
+   .limit(50).get();
+  box.innerHTML="";
+  s.forEach(d=>{
+   const x=d.data();
+   const p=document.createElement("p");
+   p.textContent=(x.type||"Transaction")+" : "+money(x.amount);
+   box.appendChild(p);
+  });
+  if(!s.size)box.textContent="No transactions.";
+ }catch(e){box.textContent=e.message;}
+}
+
+// =====================================
+// 11. WITHDRAW REQUEST
+// =====================================
+async function requestWithdraw(){
+ const amount=Number($("withdrawAmount").value);
+ const method=$("method").value;
+ const account=clean($("paymentAccount").value);
+ if(amount<5||!account){
+  return msg("withdrawMsg","Minimum $5 and payment account required.");
+ }
+ if(amount>Number(userData?.balance||0)){
+  return msg("withdrawMsg","Insufficient balance.");
+ }
+ try{
+  await db.collection("withdrawals").add({
+   userId:currentUser.uid,
+   email:currentUser.email,
+   amount,method,account,
+   status:"pending",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  msg("withdrawMsg","Withdrawal request submitted!");
+  $("withdrawAmount").value="";
+ }catch(e){msg("withdrawMsg",e.message);}
+}
+
+async function loadWithdrawals(){
+ const box=$("withdrawHistory");
+ box.textContent="Loading...";
+ try{
+  const s=await db.collection("withdrawals")
+   .where("userId","==",currentUser.uid).limit(30).get();
+  box.innerHTML="";
+  s.forEach(d=>{
+   const x=d.data();
+   const p=document.createElement("p");
+   p.textContent=money(x.amount)+" - "+x.status;
+   box.appendChild(p);
+  });
+  if(!s.size)box.textContent="No withdrawal requests.";
+ }catch(e){box.textContent=e.message;}
+}
+
+// =====================================
+// 12. REFERRAL
+// =====================================
+function copyReferral(){
+ const code=userData?.referralCode||"";
+ if(code)navigator.clipboard.writeText(code)
+ .then(()=>alert("Referral code copied!"));
+}
+
+// =====================================
+// 13. SUPPORT
+// =====================================
+async function sendSupport(){
+ const text=clean($("supportText").value);
+ if(!text)return msg("supportMsg","Write a message first.");
+ try{
+  await db.collection("support").add({
+   userId:currentUser.uid,
+   email:currentUser.email,
+   message:text,status:"unread",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  $("supportText").value="";
+  msg("supportMsg","Message sent successfully.");
+ }catch(e){msg("supportMsg",e.message);}
+}
+</script>
+</body>
+</html>
