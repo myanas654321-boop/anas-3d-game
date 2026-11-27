@@ -1,1 +1,100 @@
 
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANAS 3D GAME</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101522;color:white;
+ font-family:Arial;text-align:center;
+}
+h1{color:#ffd43b}
+canvas{
+ width:95%;max-width:500px;
+ height:350px;background:#182b36;
+ border:3px solid #ffd43b;border-radius:15px;
+}
+.controls{margin:15px}
+button{
+ background:#ffd43b;color:#111;
+ border:0;border-radius:12px;
+ padding:16px 23px;font-size:20px;
+ margin:5px;font-weight:bold;
+}
+</style>
+</head>
+<body>
+<h1>ANAS 3D GAME</h1>
+<p>আমার প্রথম 3D গেম</p>
+
+<canvas id="game" width="500" height="350"></canvas>
+
+<div class="controls">
+ <button onclick="move(-1)">⬅️</button>
+ <button onclick="jump()">⬆️ JUMP</button>
+ <button onclick="move(1)">➡️</button>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let player={x:250,y:270,jumping:false};
+let blocks=[];
+
+function draw(){
+ ctx.clearRect(0,0,500,350);
+
+ // Ground
+ ctx.fillStyle="#347a45";
+ ctx.fillRect(0,300,500,50);
+
+ // 3D-style player
+ ctx.fillStyle="#ffd43b";
+ ctx.fillRect(player.x-20,player.y-45,40,45);
+ ctx.fillStyle="#ffffff";
+ ctx.fillRect(player.x-10,player.y-35,8,8);
+ ctx.fillRect(player.x+5,player.y-35,8,8);
+
+ // Decorative blocks
+ ctx.fillStyle="#3976db";
+ ctx.fillRect(40,250,50,50);
+ ctx.fillStyle="#e65b43";
+ ctx.fillRect(400,250,50,50);
+
+ requestAnimationFrame(draw);
+}
+
+function move(direction){
+ player.x+=direction*20;
+ player.x=Math.max(25,Math.min(475,player.x));
+}
+
+function jump(){
+ if(player.jumping)return;
+ player.jumping=true;
+ let start=player.y;
+ let up=setInterval(()=>{
+  player.y-=5;
+  if(player.y<=190){
+   clearInterval(up);
+   let down=setInterval(()=>{
+    player.y+=5;
+    if(player.y>=start){
+     player.y=start;
+     player.jumping=false;
+     clearInterval(down);
+    }
+   },20);
+  }
+ },20);
+}
+
+draw();
+</script>
+</body>
+  </html>
+  
